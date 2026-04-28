@@ -188,6 +188,7 @@ PAGES = [
     "📊  Score & Radar",
     "🛡️  Recommandations",
     "📄  Rapport PDF",
+    "📢  Annonces marché",
 ]
 
 if "profil"   not in st.session_state: st.session_state.profil   = {}
@@ -250,3 +251,5 @@ elif page == "🛡️  Recommandations":
     from pages import recommandations; recommandations.show()
 elif page == "📄  Rapport PDF":
     from pages import rapport; rapport.show()
+elif page == "📢  Annonces marché":
+    from pages import annonces; annonces.show()
