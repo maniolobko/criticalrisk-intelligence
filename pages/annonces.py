@@ -1,5 +1,6 @@
 import streamlit as st
 from datetime import date
+import html as _html
 
 # ── Palette types ─────────────────────────────────────────────────────────────
 TYPES = {
@@ -361,96 +362,62 @@ FILIERES_LABELS = list(DEMO_ANNONCES.keys())
 
 
 # ── Composant carte style LBC ─────────────────────────────────────────────────
+def _e(v):
+    """Échappe les caractères HTML dans les valeurs dynamiques."""
+    return _html.escape(str(v))
+
+
 def _lbc_card(a):
-    cfg = TYPES[a["type"]]
+    cfg   = TYPES[a["type"]]
+    color = cfg["color"]
+    icon  = cfg["icon"]
+    label = cfg["label"]
+
     tags_html = "".join(
         f"<span style='font-size:0.67rem;padding:2px 7px;border-radius:20px;"
         f"background:rgba(255,255,255,0.04);color:#5d6e84;"
-        f"border:1px solid rgba(255,255,255,0.07);margin-right:4px;white-space:nowrap'>{t}</span>"
+        f"border:1px solid rgba(255,255,255,0.08);margin-right:4px;"
+        f"white-space:nowrap;display:inline-block'>{_e(t)}</span>"
         for t in a.get("tags", [])[:4]
     )
-    is_alert = a["type"] == "Alerte"
-    card_border = f"1px solid rgba(220,38,38,0.35)" if is_alert else "1px solid rgba(255,255,255,0.07)"
 
-    return f"""
-    <div style='
-        display:flex;align-items:stretch;
-        background:#141927;
-        border:{card_border};
-        border-radius:12px;
-        margin-bottom:10px;
-        overflow:hidden;
-        transition:border-color .2s;
-    '>
-      <!-- Bande couleur gauche -->
-      <div style='
-          width:7px;min-width:7px;
-          background:{cfg["color"]};
-          border-radius:12px 0 0 12px;
-          flex-shrink:0;
-      '></div>
+    border_color = "rgba(220,38,38,0.4)" if a["type"] == "Alerte" else "rgba(255,255,255,0.08)"
+    mailto = _e(a["contact"])
 
-      <!-- Icône catégorie -->
-      <div style='
-          width:56px;min-width:56px;
-          display:flex;align-items:center;justify-content:center;
-          font-size:1.5rem;
-          background:rgba(255,255,255,0.02);
-          flex-shrink:0;
-      '>{cfg["icon"]}</div>
+    return (
+        f"<div style='border:1px solid {border_color};border-left:5px solid {color};"
+        f"border-radius:10px;background:#141927;margin-bottom:10px;padding:0.85rem 1rem'>"
 
-      <!-- Contenu principal -->
-      <div style='flex:1;padding:0.75rem 1rem 0.65rem;min-width:0'>
-          <!-- Ligne haut : badge + quantité -->
-          <div style='display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap'>
-              <span style='
-                  font-size:0.62rem;font-weight:800;letter-spacing:0.08em;
-                  padding:2px 9px;border-radius:4px;
-                  background:{cfg["color"]};color:#0d1117;
-              '>{cfg["label"]}</span>
-              <span style='font-size:0.78rem;font-weight:700;color:{cfg["color"]}'>{a["quantite"]}</span>
-          </div>
+        # Ligne 1 : badge + quantité
+        f"<div style='margin-bottom:5px'>"
+        f"<span style='font-size:0.6rem;font-weight:800;letter-spacing:0.07em;"
+        f"padding:2px 8px;border-radius:3px;background:{color};color:#0d1117'>{label}</span>"
+        f"&nbsp;&nbsp;<span style='font-size:0.78rem;font-weight:700;color:{color}'>{_e(a['quantite'])}</span>"
+        f"</div>"
 
-          <!-- Titre -->
-          <div style='
-              font-weight:600;color:#edeae2;
-              font-size:0.93rem;line-height:1.3;margin-bottom:4px;
-          '>{a["titre"]}</div>
+        # Ligne 2 : icône + titre
+        f"<div style='font-weight:600;color:#edeae2;font-size:0.94rem;margin-bottom:4px'>"
+        f"{icon}&nbsp; {_e(a['titre'])}</div>"
 
-          <!-- Description courte -->
-          <div style='
-              color:#7d8fa8;font-size:0.79rem;line-height:1.45;
-              margin-bottom:6px;
-              display:-webkit-box;-webkit-line-clamp:2;
-              -webkit-box-orient:vertical;overflow:hidden;
-          '>{a["desc"]}</div>
+        # Ligne 3 : description
+        f"<div style='color:#7d8fa8;font-size:0.8rem;line-height:1.5;margin-bottom:7px'>"
+        f"{_e(a['desc'])}</div>"
 
-          <!-- Tags -->
-          <div style='margin-bottom:6px;display:flex;flex-wrap:wrap;gap:3px'>{tags_html}</div>
+        # Ligne 4 : tags
+        f"<div style='margin-bottom:8px'>{tags_html}</div>"
 
-          <!-- Ligne bas : entreprise + lieu + date -->
-          <div style='display:flex;align-items:center;gap:12px;flex-wrap:wrap'>
-              <span style='font-size:0.72rem;color:#4d5c72;font-weight:500'>🏢 {a["entreprise"]}</span>
-              <span style='font-size:0.72rem;color:#4d5c72'>📍 {a["lieu"]}</span>
-              <span style='font-size:0.72rem;color:#3a4a5c;margin-left:auto'>{a["date"]}</span>
-          </div>
-      </div>
+        # Ligne 5 : meta + bouton
+        f"<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px'>"
+        f"<span style='font-size:0.72rem;color:#4d5c72'>"
+        f"🏢 {_e(a['entreprise'])}&nbsp;&nbsp;📍 {_e(a['lieu'])}&nbsp;&nbsp;"
+        f"<span style='color:#3a4a5c'>{_e(a['date'])}</span></span>"
+        f"<a href='mailto:{mailto}' style='background:{color};color:#0d1117;"
+        f"font-size:0.72rem;font-weight:700;padding:5px 12px;border-radius:7px;"
+        f"text-decoration:none;white-space:nowrap'>Contacter</a>"
+        f"</div>"
 
-      <!-- Bouton contact -->
-      <div style='
-          display:flex;align-items:center;justify-content:center;
-          padding:0 1rem;flex-shrink:0;
-      '>
-          <a href='mailto:{a["contact"]}' style='
-              display:block;
-              background:{cfg["color"]};
-              color:#0d1117;
-              font-size:0.72rem;font-weight:700;letter-spacing:0.05em;
-              padding:6px 12px;border-radius:8px;
-              text-decoration:none;white-space:nowrap;
-          '>Contacter</a>
-      </div>
-    </div>"""
+        f"</div>"
+    )
 
 
 def show():
